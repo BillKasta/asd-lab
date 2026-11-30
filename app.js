@@ -33,7 +33,15 @@ const rooms = [
         capacity: 2,
         description: "Ήσυχος χώρος ατομικής μελέτης.",
         unavailableHours: ["10:00", "14:00", "17:00"]
+    },
+    {
+        id: "Γ1",
+        name: "Αίθουσα Γ1",
+        capacity: 2,
+        description: "Μελέτη με μουσική",
+        unavailableHours: ["10:00", "14:00", "17:00"]
     }
+
 ];
 
 const availableHours = [
