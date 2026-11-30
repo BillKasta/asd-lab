@@ -2,7 +2,7 @@
 "use strict";
 
 /* ========================================
-   1. ΕΙΚΟΝΙΚΑ ΔΕΔΟΜΕΝΑ
+   1. ΕΙΚΟΝΙΚΑ ΔΕΔΟΜΕΝΑ ΑΙΘΟΥΣΩΝ
 ======================================== */
 
 const rooms = [
@@ -41,7 +41,6 @@ const rooms = [
         description: "Μελέτη με μουσική",
         unavailableHours: ["10:00", "14:00", "17:00"]
     }
-
 ];
 
 const availableHours = [
@@ -50,6 +49,12 @@ const availableHours = [
     "15:00", "16:00", "17:00",
     "18:00", "19:00"
 ];
+
+const API_ROOMS = "/api/rooms";
+const API_BOOKINGS = "/api/bookings";
+
+let applicationMode = "unknown";
+let searchRequestNumber = 0;
 
 /* ========================================
    2. ΒΟΗΘΗΤΙΚΕΣ ΣΥΝΑΡΤΗΣΕΙΣ
@@ -82,7 +87,10 @@ function getEndTime(time) {
 }
 
 function isValidDate(dateString) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateString)) {
+    if (
+        typeof dateString !== "string" ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(dateString)
+    ) {
         return false;
     }
 
@@ -109,25 +117,27 @@ function isValidTime(time) {
 function isFutureSlot(dateString, time) {
     const slot = new Date(`${dateString}T${time}:00`);
 
-    return slot.getTime() > Date.now();
+    return !Number.isNaN(slot.getTime()) &&
+           slot.getTime() > Date.now();
 }
 
 function isRoomAvailable(room, dateString, time) {
-
-    if (!isValidDate(dateString) ||
+    if (
+        !isValidDate(dateString) ||
         !isValidTime(time) ||
-        !isFutureSlot(dateString, time)) {
+        !isFutureSlot(dateString, time)
+    ) {
         return false;
     }
 
     const date = new Date(`${dateString}T12:00:00`);
-    const dayOfWeek = date.getDay();
 
-    if (dayOfWeek === 0) {
+    // Η βιβλιοθήκη είναι κλειστή τις Κυριακές.
+    if (date.getDay() === 0) {
         return false;
     }
 
-    // Σενάριο χωρίς διαθέσιμες αίθουσες.
+    // Εικονικό σενάριο πλήρους μη διαθεσιμότητας.
     if (time === "19:00") {
         return false;
     }
@@ -135,8 +145,22 @@ function isRoomAvailable(room, dateString, time) {
     return !room.unavailableHours.includes(time);
 }
 
+function createElement(tag, className, text) {
+    const element = document.createElement(tag);
+
+    if (className) {
+        element.className = className;
+    }
+
+    if (text !== undefined) {
+        element.textContent = text;
+    }
+
+    return element;
+}
+
 /* ========================================
-   3. ΠΡΟΣΒΑΣΙΜΑ ΜΗΝΥΜΑΤΑ ΣΦΑΛΜΑΤΩΝ
+   3. ΕΛΕΓΧΟΣ ΠΕΔΙΩΝ ΚΑΙ ΠΡΟΣΒΑΣΙΜΟΤΗΤΑ
 ======================================== */
 
 function showFieldError(field, errorElement, message) {
@@ -150,7 +174,9 @@ function clearFieldError(field, errorElement) {
 }
 
 function setupErrorClearing(field, errorElement) {
-    const clear = () => clearFieldError(field, errorElement);
+    const clear = () => {
+        clearFieldError(field, errorElement);
+    };
 
     field.addEventListener("input", clear);
     field.addEventListener("change", clear);
@@ -165,16 +191,16 @@ function showSearchErrorSummary(messages) {
         return;
     }
 
-    // Καθαρίζει προηγούμενα σφάλματα.
     summary.replaceChildren();
 
-    const message = document.createElement("p");
-
-    message.textContent =
+    const paragraph = createElement(
+        "p",
+        "",
         "Η αναζήτηση δεν ολοκληρώθηκε. " +
-        messages.join(" ");
+        messages.join(" ")
+    );
 
-    summary.appendChild(message);
+    summary.appendChild(paragraph);
     summary.hidden = false;
 }
 
@@ -192,36 +218,217 @@ function clearSearchErrorSummary() {
 }
 
 /* ========================================
-   4. ΔΗΜΙΟΥΡΓΙΑ HTML ΣΤΟΙΧΕΙΩΝ
+   4. ΛΕΙΤΟΥΡΓΙΑ ΕΠΙΔΕΙΞΗΣ
 ======================================== */
 
-function createElement(tag, className, text) {
-    const element = document.createElement(tag);
+// Εμφανίζει ενημέρωση ότι δεν υπάρχει backend.
+function activateDemoMode() {
+    applicationMode = "demo";
 
-    if (className) {
-        element.className = className;
+    let notice = document.getElementById(
+        "demo-mode-notice"
+    );
+
+    if (notice) {
+        return;
     }
 
-    if (text !== undefined) {
-        element.textContent = text;
-    }
+    notice = createElement(
+        "div",
+        "panel",
+        ""
+    );
 
-    return element;
+    notice.id = "demo-mode-notice";
+    notice.setAttribute("role", "status");
+    notice.setAttribute("aria-live", "polite");
+
+    const title = createElement(
+        "h2",
+        "",
+        "Λειτουργία επίδειξης"
+    );
+
+    const description = createElement(
+        "p",
+        "",
+        "Δεν υπάρχει διαθέσιμη σύνδεση με τον server. " +
+        "Η εφαρμογή χρησιμοποιεί εικονικά δεδομένα. " +
+        "Μπορείτε να αναζητήσετε αίθουσες και να " +
+        "δοκιμάσετε τη διαδικασία κράτησης, " +
+        "αλλά οι κρατήσεις δεν αποθηκεύονται."
+    );
+
+    notice.append(title, description);
+
+    const main = document.querySelector("main");
+    const intro = main.querySelector(".intro-section");
+
+    if (intro) {
+        intro.insertAdjacentElement("afterend", notice);
+    } else {
+        main.prepend(notice);
+    }
+}
+
+// Χρησιμοποιείται όταν δεν λειτουργεί το API.
+function getDemoRooms(date, time) {
+    return rooms.map(room => ({
+        ...room,
+        free: isRoomAvailable(room, date, time)
+    }));
 }
 
 /* ========================================
-   5. ΑΡΧΙΚΗ ΣΕΛΙΔΑ
+   5. ΕΠΙΚΟΙΝΩΝΙΑ ΜΕ ΤΟ BACKEND
+======================================== */
+
+// Επιστρέφει JSON ή εμφανίζει κατάλληλο σφάλμα.
+//
+// Τα σφάλματα HTTP 400, 409 και 500 δεν σημαίνουν
+// απαραίτητα ότι ο server είναι εκτός λειτουργίας.
+//
+// Σε περίπτωση απουσίας API, όπως στο GitHub Pages,
+// επιστρέφεται σφάλμα με offline = true.
+
+async function apiRequest(url, options = {}) {
+    let response;
+
+    try {
+        response = await fetch(url, {
+            ...options,
+            headers: {
+                "Accept": "application/json",
+                ...(options.headers || {})
+            }
+        });
+    } catch (error) {
+        const offlineError = new Error(
+            "Δεν είναι διαθέσιμη η σύνδεση με τον server."
+        );
+
+        offlineError.offline = true;
+        throw offlineError;
+    }
+
+    const contentType = response.headers.get(
+        "content-type"
+    ) || "";
+
+    // Σε στατική φιλοξενία το API δεν υπάρχει.
+    if (response.status === 404) {
+        const offlineError = new Error(
+            "Το API δεν είναι διαθέσιμο."
+        );
+
+        offlineError.offline = true;
+        throw offlineError;
+    }
+
+    if (!contentType.includes("application/json")) {
+        const error = new Error(
+            "Ο server επέστρεψε μη αναμενόμενη απάντηση."
+        );
+
+        // Ένα HTML 404/405/200 από στατικό hosting
+        // δεν αποτελεί έγκυρη απάντηση API.
+        if (
+            response.status === 405 ||
+            response.ok
+        ) {
+            error.offline = true;
+        }
+
+        throw error;
+    }
+
+    let data;
+
+    try {
+        data = await response.json();
+    } catch (error) {
+        throw new Error(
+            "Δεν ήταν δυνατή η ανάγνωση της απάντησης."
+        );
+    }
+
+    if (!response.ok) {
+        const apiError = new Error(
+            typeof data.error === "string"
+                ? data.error
+                : "Παρουσιάστηκε σφάλμα στον server."
+        );
+
+        apiError.status = response.status;
+        throw apiError;
+    }
+
+    return {
+        status: response.status,
+        data: data
+    };
+}
+
+// Αναζητά αίθουσες στο backend.
+async function fetchRooms(date, time) {
+    if (applicationMode === "demo") {
+        return getDemoRooms(date, time);
+    }
+
+    const parameters = new URLSearchParams({
+        date: date,
+        time: time
+    });
+
+    try {
+        const result = await apiRequest(
+            `${API_ROOMS}?${parameters.toString()}`
+        );
+
+        if (!Array.isArray(result.data)) {
+            throw new Error(
+                "Μη έγκυρη λίστα αιθουσών από τον server."
+            );
+        }
+
+        applicationMode = "online";
+
+        return result.data;
+
+    } catch (error) {
+        if (error.offline) {
+            activateDemoMode();
+            return getDemoRooms(date, time);
+        }
+
+        throw error;
+    }
+}
+
+/* ========================================
+   6. ΑΡΧΙΚΗ ΣΕΛΙΔΑ - ΑΝΑΖΗΤΗΣΗ
 ======================================== */
 
 function initializeHomePage() {
+    const searchForm = document.getElementById(
+        "search-form"
+    );
 
-    const searchForm = document.getElementById("search-form");
+    const dateInput = document.getElementById(
+        "search-date"
+    );
 
-    const dateInput = document.getElementById("search-date");
-    const timeInput = document.getElementById("search-time");
+    const timeInput = document.getElementById(
+        "search-time"
+    );
 
-    const dateError = document.getElementById("date-error");
-    const timeError = document.getElementById("time-error");
+    const dateError = document.getElementById(
+        "date-error"
+    );
+
+    const timeError = document.getElementById(
+        "time-error"
+    );
 
     const resultsMessage = document.getElementById(
         "results-message"
@@ -235,13 +442,16 @@ function initializeHomePage() {
         "results-title"
     );
 
+    const submitButton = searchForm.querySelector(
+        'button[type="submit"]'
+    );
+
     dateInput.min = getToday();
 
     setupErrorClearing(dateInput, dateError);
     setupErrorClearing(timeInput, timeError);
 
-    searchForm.addEventListener("submit", function(event) {
-
+    searchForm.addEventListener("submit", async function(event) {
         event.preventDefault();
 
         const date = dateInput.value;
@@ -251,66 +461,53 @@ function initializeHomePage() {
         clearFieldError(timeInput, timeError);
         clearSearchErrorSummary();
 
-        roomResults.replaceChildren();
-
-        let firstInvalidField = null;
         const errorMessages = [];
+        let firstInvalidField = null;
 
-        // Έλεγχος ημερομηνίας.
         if (date === "") {
-
             const message = "Παρακαλώ επιλέξτε ημερομηνία.";
 
             showFieldError(dateInput, dateError, message);
             errorMessages.push(message);
-
             firstInvalidField = dateInput;
 
         } else if (!isValidDate(date)) {
-
             const message =
                 "Επιλέξτε έγκυρη σημερινή ή μελλοντική ημερομηνία.";
 
             showFieldError(dateInput, dateError, message);
             errorMessages.push(message);
-
             firstInvalidField = dateInput;
         }
 
-        // Έλεγχος ώρας.
         if (time === "") {
-
             const message = "Παρακαλώ επιλέξτε ώρα.";
 
             showFieldError(timeInput, timeError, message);
             errorMessages.push(message);
-
             firstInvalidField ??= timeInput;
 
         } else if (!isValidTime(time)) {
-
             const message = "Επιλέξτε έγκυρη ώρα.";
 
             showFieldError(timeInput, timeError, message);
             errorMessages.push(message);
-
             firstInvalidField ??= timeInput;
 
-        } else if (isValidDate(date) &&
-                   !isFutureSlot(date, time)) {
-
+        } else if (
+            isValidDate(date) &&
+            !isFutureSlot(date, time)
+        ) {
             const message =
                 "Η επιλεγμένη ώρα έχει ήδη περάσει.";
 
             showFieldError(timeInput, timeError, message);
             errorMessages.push(message);
-
             firstInvalidField ??= timeInput;
         }
 
-        // Αν υπάρχουν σφάλματα, εμφανίζονται
-        // και μεταφέρεται η εστίαση στο πρώτο πεδίο.
         if (firstInvalidField) {
+            roomResults.replaceChildren();
 
             showSearchErrorSummary(errorMessages);
 
@@ -321,35 +518,68 @@ function initializeHomePage() {
             return;
         }
 
-        // Εμφάνιση αποτελεσμάτων.
-        displayRooms(
-            date,
-            time,
-            roomResults,
-            resultsMessage
-        );
+        const requestNumber = ++searchRequestNumber;
 
-        // Ο χρήστης μεταφέρεται στον τίτλο αποτελεσμάτων.
-        // Η επόμενη χρήση Tab οδηγεί στα αποτελέσματα.
-        resultsTitle.focus();
+        submitButton.disabled = true;
+
+        resultsMessage.textContent =
+            "Γίνεται αναζήτηση διαθέσιμων αιθουσών...";
+
+        roomResults.replaceChildren();
+
+        try {
+            const roomList = await fetchRooms(date, time);
+
+            // Αγνοούμε παλαιότερες απαντήσεις.
+            if (requestNumber !== searchRequestNumber) {
+                return;
+            }
+
+            displayRooms(
+                date,
+                time,
+                roomList,
+                roomResults,
+                resultsMessage
+            );
+
+            resultsTitle.focus();
+
+        } catch (error) {
+            if (requestNumber !== searchRequestNumber) {
+                return;
+            }
+
+            resultsMessage.textContent =
+                error.message ||
+                "Η αναζήτηση δεν ολοκληρώθηκε.";
+
+            showSearchErrorSummary([
+                resultsMessage.textContent
+            ]);
+
+            resultsTitle.focus();
+
+        } finally {
+            if (requestNumber === searchRequestNumber) {
+                submitButton.disabled = false;
+            }
+        }
     });
 }
 
 /* ========================================
-   6. ΑΠΟΤΕΛΕΣΜΑΤΑ ΑΝΑΖΗΤΗΣΗΣ
+   7. ΕΜΦΑΝΙΣΗ ΑΠΟΤΕΛΕΣΜΑΤΩΝ
 ======================================== */
 
-function displayRooms(date, time, container, message) {
-
+function displayRooms(date, time, roomList, container, message) {
     container.replaceChildren();
 
-    const availableRooms = rooms.filter(room =>
-        isRoomAvailable(room, date, time)
+    const availableRooms = roomList.filter(
+        room => room.free === true
     );
 
-    // Καμία διαθέσιμη αίθουσα.
     if (availableRooms.length === 0) {
-
         message.textContent =
             "Δεν βρέθηκαν διαθέσιμες αίθουσες " +
             `για ${formatDate(date)}, ώρα ${time}.`;
@@ -382,12 +612,13 @@ function displayRooms(date, time, container, message) {
         `Βρέθηκαν ${availableRooms.length} διαθέσιμες αίθουσες ` +
         `για ${formatDate(date)}, ώρα ${time}.`;
 
-    // Εμφάνιση όλων των αιθουσών.
-    rooms.forEach(function(room) {
+    roomList.forEach(function(room) {
+        const available = room.free === true;
 
-        const available = isRoomAvailable(room, date, time);
-
-        const card = createElement("article", "room-card");
+        const card = createElement(
+            "article",
+            "room-card"
+        );
 
         const title = createElement(
             "h3",
@@ -418,7 +649,6 @@ function displayRooms(date, time, container, message) {
         card.append(title, capacity, description, status);
 
         if (available) {
-
             const bookingLink = createElement(
                 "a",
                 "button button-primary",
@@ -442,11 +672,10 @@ function displayRooms(date, time, container, message) {
 }
 
 /* ========================================
-   7. ΣΕΛΙΔΑ ΚΡΑΤΗΣΗΣ
+   8. ΣΕΛΙΔΑ ΚΡΑΤΗΣΗΣ
 ======================================== */
 
-function initializeBookingPage() {
-
+async function initializeBookingPage() {
     const parameters = new URLSearchParams(
         window.location.search
     );
@@ -467,19 +696,53 @@ function initializeBookingPage() {
         "unavailable-message"
     );
 
-    const room = rooms.find(item => item.id === roomId);
-
-    if (!room || !date || !time) {
+    // Επιβεβαίωση ύπαρξης των παραμέτρων.
+    if (!roomId || !date || !time) {
         unavailableContent.hidden = false;
         return;
     }
 
-    if (!isRoomAvailable(room, date, time)) {
+    const localRoom = rooms.find(
+        room => room.id === roomId
+    );
 
+    if (
+        !localRoom ||
+        !isValidDate(date) ||
+        !isValidTime(time) ||
+        !isFutureSlot(date, time)
+    ) {
+        unavailableMessage.textContent =
+            "Τα στοιχεία της κράτησης δεν είναι έγκυρα. " +
+            "Επιστρέψτε στην αναζήτηση.";
+
+        unavailableContent.hidden = false;
+        return;
+    }
+
+    let selectedRoom;
+
+    try {
+        const roomList = await fetchRooms(date, time);
+
+        selectedRoom = roomList.find(
+            room => room.id === roomId
+        );
+
+    } catch (error) {
+        unavailableMessage.textContent =
+            error.message ||
+            "Δεν ήταν δυνατός ο έλεγχος της αίθουσας.";
+
+        unavailableContent.hidden = false;
+        return;
+    }
+
+    if (!selectedRoom || selectedRoom.free !== true) {
         unavailableMessage.textContent =
             "Η επιλεγμένη αίθουσα δεν είναι διαθέσιμη " +
             "για τη συγκεκριμένη ημερομηνία και ώρα. " +
-            "Επιστρέψτε στην αναζήτηση για νέα επιλογή.";
+            "Επιστρέψτε στην αναζήτηση.";
 
         unavailableContent.hidden = false;
         return;
@@ -488,10 +751,10 @@ function initializeBookingPage() {
     bookingContent.hidden = false;
 
     document.getElementById("selected-room").textContent =
-        room.name;
+        selectedRoom.name;
 
     document.getElementById("selected-capacity").textContent =
-        `${room.capacity} άτομα`;
+        `${selectedRoom.capacity} άτομα`;
 
     document.getElementById("selected-date").textContent =
         formatDate(date);
@@ -499,15 +762,62 @@ function initializeBookingPage() {
     document.getElementById("selected-time").textContent =
         `${time} – ${getEndTime(time)}`;
 
-    initializeBookingForm(room, date, time);
+    initializeBookingForm(selectedRoom, date, time);
 }
 
 /* ========================================
-   8. ΦΟΡΜΑ ΚΡΑΤΗΣΗΣ
+   9. ΜΗΝΥΜΑΤΑ SERVER ΚΑΤΩ ΑΠΟ ΤΗ ΦΟΡΜΑ
+======================================== */
+
+function getBookingServerMessage() {
+    let message = document.getElementById(
+        "booking-server-message"
+    );
+
+    if (message) {
+        return message;
+    }
+
+    const form = document.getElementById(
+        "booking-form"
+    );
+
+    message = createElement("p", "field-error", "");
+
+    message.id = "booking-server-message";
+    message.setAttribute("role", "alert");
+    message.setAttribute("aria-atomic", "true");
+    message.setAttribute("tabindex", "-1");
+
+    form.insertAdjacentElement("afterend", message);
+
+    return message;
+}
+
+function showBookingServerError(text) {
+    const message = getBookingServerMessage();
+
+    message.textContent = text;
+
+    // Μεταφορά εστίασης στο μήνυμα.
+    message.focus();
+}
+
+function clearBookingServerError() {
+    const message = document.getElementById(
+        "booking-server-message"
+    );
+
+    if (message) {
+        message.textContent = "";
+    }
+}
+
+/* ========================================
+   10. ΥΠΟΒΟΛΗ ΦΟΡΜΑΣ ΚΡΑΤΗΣΗΣ
 ======================================== */
 
 function initializeBookingForm(room, date, time) {
-
     const bookingForm = document.getElementById(
         "booking-form"
     );
@@ -528,98 +838,227 @@ function initializeBookingForm(room, date, time) {
         "email-error"
     );
 
+    const submitButton = bookingForm.querySelector(
+        'button[type="submit"]'
+    );
+
     setupErrorClearing(nameInput, nameError);
     setupErrorClearing(emailInput, emailError);
 
-    bookingForm.addEventListener("submit", function(event) {
+    nameInput.addEventListener(
+        "input",
+        clearBookingServerError
+    );
 
-        event.preventDefault();
+    emailInput.addEventListener(
+        "input",
+        clearBookingServerError
+    );
 
-        const studentName = nameInput.value.trim();
-        const studentEmail = emailInput.value.trim();
+    bookingForm.addEventListener(
+        "submit",
+        async function(event) {
+            event.preventDefault();
 
-        clearFieldError(nameInput, nameError);
-        clearFieldError(emailInput, emailError);
+            const studentName = nameInput.value.trim();
+            const studentEmail = emailInput.value.trim();
 
-        let firstInvalidField = null;
+            clearFieldError(nameInput, nameError);
+            clearFieldError(emailInput, emailError);
+            clearBookingServerError();
 
-        if (studentName === "") {
+            let firstInvalidField = null;
 
-            showFieldError(
-                nameInput,
-                nameError,
-                "Παρακαλώ συμπληρώστε το ονοματεπώνυμό σας."
-            );
+            // Έλεγχος ονοματεπωνύμου.
+            if (studentName === "") {
+                showFieldError(
+                    nameInput,
+                    nameError,
+                    "Παρακαλώ συμπληρώστε το ονοματεπώνυμό σας."
+                );
 
-            firstInvalidField = nameInput;
+                firstInvalidField = nameInput;
+            }
+
+            // Έλεγχος email.
+            if (studentEmail === "") {
+                showFieldError(
+                    emailInput,
+                    emailError,
+                    "Παρακαλώ συμπληρώστε το email σας."
+                );
+
+                firstInvalidField ??= emailInput;
+
+            } else if (
+                !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(studentEmail)
+            ) {
+                showFieldError(
+                    emailInput,
+                    emailError,
+                    "Παρακαλώ εισάγετε έγκυρη διεύθυνση email."
+                );
+
+                firstInvalidField ??= emailInput;
+            }
+
+            if (firstInvalidField) {
+                firstInvalidField.focus();
+                return;
+            }
+
+            // Επανέλεγχος της ημερομηνίας.
+            if (
+                !isValidDate(date) ||
+                !isFutureSlot(date, time)
+            ) {
+                showBookingServerError(
+                    "Η ώρα κράτησης έχει ήδη περάσει. " +
+                    "Πραγματοποιήστε νέα αναζήτηση."
+                );
+
+                return;
+            }
+
+            submitButton.disabled = true;
+
+            try {
+                // =================================
+                // ΛΕΙΤΟΥΡΓΙΑ ΕΠΙΔΕΙΞΗΣ
+                // =================================
+
+                if (applicationMode === "demo") {
+                    if (!isRoomAvailable(room, date, time)) {
+                        showBookingServerError(
+                            "Η αίθουσα δεν είναι διαθέσιμη."
+                        );
+                        return;
+                    }
+
+                    const demoCode = "DEMO-" +
+                        Math.floor(
+                            100000 + Math.random() * 900000
+                        );
+
+                    showConfirmation(
+                        studentName,
+                        studentEmail,
+                        room,
+                        date,
+                        time,
+                        demoCode,
+                        true
+                    );
+
+                    return;
+                }
+
+                // =================================
+                // ΠΡΑΓΜΑΤΙΚΗ ΚΡΑΤΗΣΗ ΜΕ API
+                // =================================
+
+                const bookingData = {
+                    room: room.id,
+                    date: date,
+                    time: time,
+                    name: studentName,
+                    email: studentEmail
+                };
+
+                const result = await apiRequest(
+                    API_BOOKINGS,
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify(bookingData)
+                    }
+                );
+
+                if (result.status !== 201) {
+                    throw new Error(
+                        "Δεν επιβεβαιώθηκε η κράτηση."
+                    );
+                }
+
+                showConfirmation(
+                    studentName,
+                    studentEmail,
+                    room,
+                    date,
+                    time,
+                    result.data.code,
+                    false
+                );
+
+            } catch (error) {
+
+                // 400: Μη έγκυρα δεδομένα.
+                // 409: Η αίθουσα είναι ήδη κρατημένη.
+                if (
+                    error.status === 400 ||
+                    error.status === 409
+                ) {
+                    showBookingServerError(error.message);
+                    return;
+                }
+
+                // Δεν υπάρχει API: λειτουργία επίδειξης.
+                if (error.offline) {
+                    activateDemoMode();
+
+                    if (!isRoomAvailable(room, date, time)) {
+                        showBookingServerError(
+                            "Η αίθουσα δεν είναι διαθέσιμη."
+                        );
+                        return;
+                    }
+
+                    const demoCode = "DEMO-" +
+                        Math.floor(
+                            100000 + Math.random() * 900000
+                        );
+
+                    showConfirmation(
+                        studentName,
+                        studentEmail,
+                        room,
+                        date,
+                        time,
+                        demoCode,
+                        true
+                    );
+
+                    return;
+                }
+
+                // Άλλα σφάλματα server.
+                showBookingServerError(
+                    error.message ||
+                    "Η κράτηση δεν ολοκληρώθηκε."
+                );
+
+            } finally {
+                submitButton.disabled = false;
+            }
         }
-
-        if (studentEmail === "") {
-
-            showFieldError(
-                emailInput,
-                emailError,
-                "Παρακαλώ συμπληρώστε το email σας."
-            );
-
-            firstInvalidField ??= emailInput;
-
-        } else if (
-            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(studentEmail)
-        ) {
-
-            showFieldError(
-                emailInput,
-                emailError,
-                "Παρακαλώ εισάγετε έγκυρη διεύθυνση email."
-            );
-
-            firstInvalidField ??= emailInput;
-        }
-
-        if (firstInvalidField) {
-            firstInvalidField.focus();
-            return;
-        }
-
-        if (!isRoomAvailable(room, date, time)) {
-
-            document.getElementById(
-                "booking-content"
-            ).hidden = true;
-
-            document.getElementById(
-                "unavailable-message"
-            ).textContent =
-                "Η επιλεγμένη ώρα δεν είναι πλέον διαθέσιμη. " +
-                "Παρακαλώ κάντε νέα αναζήτηση.";
-
-            document.getElementById(
-                "booking-unavailable"
-            ).hidden = false;
-
-            return;
-        }
-
-        showConfirmation(
-            studentName,
-            studentEmail,
-            room,
-            date,
-            time
-        );
-    });
+    );
 }
 
 /* ========================================
-   9. ΕΠΙΒΕΒΑΙΩΣΗ ΚΡΑΤΗΣΗΣ
+   11. ΕΠΙΒΕΒΑΙΩΣΗ ΚΡΑΤΗΣΗΣ
 ======================================== */
 
-function showConfirmation(studentName, studentEmail, room, date, time) {
-
-    const bookingCode =
-        "LIB-" + Math.floor(100000 + Math.random() * 900000);
-
+function showConfirmation(
+    studentName,
+    studentEmail,
+    room,
+    date,
+    time,
+    bookingCode,
+    isDemo
+) {
     document.getElementById(
         "confirmation-code"
     ).textContent = bookingCode;
@@ -652,18 +1091,56 @@ function showConfirmation(studentName, studentEmail, room, date, time) {
         "booking-success"
     );
 
+    const successTitle = document.getElementById(
+        "success-title"
+    );
+
+    const successDescription = successContent.querySelector(
+        "h2 + p"
+    );
+
+    const notice = successContent.querySelector(
+        ".notice"
+    );
+
+    if (isDemo) {
+        successTitle.textContent =
+            "Η δοκιμαστική κράτηση ολοκληρώθηκε!";
+
+        successDescription.textContent =
+            "Η κράτηση πραγματοποιήθηκε μόνο " +
+            "για σκοπούς επίδειξης.";
+
+        notice.textContent =
+            "Λειτουργία επίδειξης: Η κράτηση δεν " +
+            "αποθηκεύτηκε σε βάση δεδομένων " +
+            "και δεν αποστάλθηκε email.";
+
+    } else {
+        successTitle.textContent =
+            "Η κράτησή σας επιβεβαιώθηκε!";
+
+        successDescription.textContent =
+            "Η κράτησή σας αποθηκεύτηκε " +
+            "με επιτυχία στο σύστημα.";
+
+        notice.textContent =
+            "Η κράτηση αποθηκεύτηκε στη βάση δεδομένων. " +
+            "Δεν αποστέλλεται email επιβεβαίωσης.";
+    }
+
     bookingContent.hidden = true;
     successContent.hidden = false;
 
+    // Μεταφορά εστίασης στην επιβεβαίωση.
     successContent.focus();
 }
 
 /* ========================================
-   10. ΕΚΚΙΝΗΣΗ ΕΦΑΡΜΟΓΗΣ
+   12. ΕΚΚΙΝΗΣΗ ΕΦΑΡΜΟΓΗΣ
 ======================================== */
 
 document.addEventListener("DOMContentLoaded", function() {
-
     const currentPage = document.body.dataset.page;
 
     if (currentPage === "home") {
