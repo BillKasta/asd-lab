@@ -1,0 +1,391 @@
+
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+          content="Συμπλήρωση και επιβεβαίωση κράτησης αίθουσας μελέτης.">
+
+    <title>Κράτηση | Κρατήσεις Αιθουσών Μελέτης</title>
+
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
+</head>
+
+<body data-page="booking">
+
+    <a class="skip-link" href="#main-content">
+        Μετάβαση στο κύριο περιεχόμενο
+    </a>
+
+    <header class="site-header">
+        <div class="container header-content">
+
+            <div class="site-brand">
+                <span class="brand-name">
+                    Πανεπιστημιακή Βιβλιοθήκη
+                </span>
+                <span class="brand-description">
+                    Σύστημα Κρατήσεων Αιθουσών
+                </span>
+            </div>
+
+            <nav aria-label="Κύρια πλοήγηση">
+                <ul class="nav-list">
+                    <li>
+                        <a href="index.html">
+                            Αρχική
+                        </a>
+                    </li>
+                    <li>
+                        <a href="kratisi.html" aria-current="page">
+                            Κράτηση
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+        </div>
+    </header>
+
+    <main id="main-content" class="container">
+
+        <section class="intro-section"
+                 aria-labelledby="page-title">
+
+            <h1 id="page-title">
+                Ολοκλήρωση κράτησης
+            </h1>
+
+            <p>
+                Ελέγξτε τα στοιχεία της αίθουσας
+                και συμπληρώστε τα προσωπικά σας στοιχεία.
+            </p>
+
+            <!-- Προσβάσιμη ενδεικτική εικόνα -->
+            <figure class="illustration">
+                <svg
+                    class="illustration-svg"
+                    viewBox="0 0 600 300"
+                    xmlns="http://www.w3.org/2000/svg"
+                    role="img"
+                    aria-labelledby="booking-image-title booking-image-desc"
+                    focusable="false">
+
+                    <title id="booking-image-title">
+                        Ημερολόγιο κράτησης
+                    </title>
+
+                    <desc id="booking-image-desc">
+                        Εικονογράφηση ημερολογίου
+                        με επιλεγμένη ημέρα,
+                        ρολόι και πράσινο σύμβολο επιβεβαίωσης.
+                        Δεν απεικονίζει πραγματική κράτηση.
+                    </desc>
+
+                    <rect width="600" height="300"
+                          rx="16" fill="#edf2f8"/>
+
+                    <!-- Ημερολόγιο -->
+                    <rect x="110" y="45"
+                          width="285" height="210"
+                          rx="12"
+                          fill="#ffffff"
+                          stroke="#163d75"
+                          stroke-width="5"/>
+
+                    <path d="M110 57
+                             Q110 45 122 45
+                             H383
+                             Q395 45 395 57
+                             V100
+                             H110 Z"
+                          fill="#163d75"/>
+
+                    <!-- Κρίκοι ημερολογίου -->
+                    <path d="M165 30 V70 M340 30 V70"
+                          stroke="#26724c"
+                          stroke-width="13"
+                          stroke-linecap="round"/>
+
+                    <!-- Ημέρες -->
+                    <g fill="#163d75">
+                        <rect x="145" y="120" width="45" height="30"
+                              rx="5"/>
+                        <rect x="210" y="120" width="45" height="30"
+                              rx="5"/>
+                        <rect x="275" y="120" width="45" height="30"
+                              rx="5"/>
+
+                        <rect x="145" y="170" width="45" height="30"
+                              rx="5"/>
+                        <rect x="275" y="170" width="45" height="30"
+                              rx="5"/>
+
+                        <rect x="145" y="220" width="45" height="16"
+                              rx="4"/>
+                        <rect x="210" y="220" width="45" height="16"
+                              rx="4"/>
+                        <rect x="275" y="220" width="45" height="16"
+                              rx="4"/>
+                    </g>
+
+                    <!-- Επιλεγμένη ημέρα -->
+                    <rect x="210" y="170"
+                          width="45" height="30"
+                          rx="5"
+                          fill="#26724c"/>
+
+                    <path d="M220 184 L229 193 L245 178"
+                          fill="none"
+                          stroke="#ffffff"
+                          stroke-width="5"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"/>
+
+                    <!-- Ρολόι -->
+                    <circle cx="445" cy="180"
+                            r="63"
+                            fill="#ffffff"
+                            stroke="#163d75"
+                            stroke-width="6"/>
+
+                    <path d="M445 140 V180 L472 195"
+                          fill="none"
+                          stroke="#163d75"
+                          stroke-width="7"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"/>
+
+                    <!-- Σύμβολο επιβεβαίωσης -->
+                    <circle cx="505" cy="102"
+                            r="30" fill="#26724c"/>
+
+                    <path d="M490 102 L501 113 L520 92"
+                          fill="none"
+                          stroke="#ffffff"
+                          stroke-width="6"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"/>
+
+                </svg>
+
+                <figcaption>
+                    Ενδεικτική απεικόνιση ημερολογίου κράτησης.
+                </figcaption>
+            </figure>
+
+        </section>
+
+        <section id="booking-content"
+                 class="panel"
+                 aria-labelledby="booking-title"
+                 hidden>
+
+            <h2 id="booking-title">
+                Στοιχεία κράτησης
+            </h2>
+
+            <div class="booking-summary">
+                <dl class="details-list">
+
+                    <div>
+                        <dt>Αίθουσα</dt>
+                        <dd id="selected-room">—</dd>
+                    </div>
+
+                    <div>
+                        <dt>Χωρητικότητα</dt>
+                        <dd id="selected-capacity">—</dd>
+                    </div>
+
+                    <div>
+                        <dt>Ημερομηνία</dt>
+                        <dd id="selected-date">—</dd>
+                    </div>
+
+                    <div>
+                        <dt>Ώρα</dt>
+                        <dd id="selected-time">—</dd>
+                    </div>
+
+                </dl>
+            </div>
+
+            <h3>Στοιχεία φοιτητή</h3>
+
+            <p class="section-description">
+                Όλα τα πεδία είναι υποχρεωτικά.
+            </p>
+
+            <form id="booking-form" novalidate>
+
+                <div class="form-group">
+                    <label for="student-name">
+                        Ονοματεπώνυμο
+                    </label>
+
+                    <input
+                        type="text"
+                        id="student-name"
+                        name="studentName"
+                        autocomplete="name"
+                        maxlength="100"
+                        required
+                        aria-describedby="name-error">
+
+                    <p class="field-error"
+                       id="name-error"></p>
+                </div>
+
+                <div class="form-group">
+                    <label for="student-email">
+                        Ιδρυματικό email
+                    </label>
+
+                    <input
+                        type="email"
+                        id="student-email"
+                        name="studentEmail"
+                        autocomplete="email"
+                        maxlength="254"
+                        placeholder="student@university.gr"
+                        required
+                        aria-describedby="email-help email-error">
+
+                    <p class="field-help" id="email-help">
+                        Χρησιμοποιήστε το email του πανεπιστημίου σας.
+                        Για την εκπαιδευτική εφαρμογή αρκεί
+                        μια έγκυρη διεύθυνση email.
+                    </p>
+
+                    <p class="field-error"
+                       id="email-error"></p>
+                </div>
+
+                <div class="button-group">
+
+                    <button type="submit"
+                            class="button button-primary">
+                        Επιβεβαίωση κράτησης
+                    </button>
+
+                    <a href="index.html"
+                       class="button button-secondary">
+                        Επιστροφή στην αναζήτηση
+                    </a>
+
+                </div>
+
+            </form>
+        </section>
+
+        <section id="booking-success"
+                 class="panel success-panel"
+                 aria-labelledby="success-title"
+                 tabindex="-1"
+                 hidden>
+
+            <h2 id="success-title">
+                Η κράτησή σας επιβεβαιώθηκε!
+            </h2>
+
+            <p>
+                Η εικονική κράτησή σας
+                ολοκληρώθηκε με επιτυχία.
+            </p>
+
+            <p>
+                Παρακάτω εμφανίζονται τα στοιχεία της.
+            </p>
+
+            <dl class="details-list">
+
+                <div>
+                    <dt>Κωδικός κράτησης</dt>
+                    <dd id="confirmation-code">—</dd>
+                </div>
+
+                <div>
+                    <dt>Ονοματεπώνυμο</dt>
+                    <dd id="confirmation-name">—</dd>
+                </div>
+
+                <div>
+                    <dt>Email</dt>
+                    <dd id="confirmation-email">—</dd>
+                </div>
+
+                <div>
+                    <dt>Αίθουσα</dt>
+                    <dd id="confirmation-room">—</dd>
+                </div>
+
+                <div>
+                    <dt>Ημερομηνία</dt>
+                    <dd id="confirmation-date">—</dd>
+                </div>
+
+                <div>
+                    <dt>Ώρα</dt>
+                    <dd id="confirmation-time">—</dd>
+                </div>
+
+            </dl>
+
+            <p class="notice">
+                Πρόκειται για προσομοίωση.
+                Η κράτηση δεν αποθηκεύεται
+                και δεν αποστέλλεται email.
+            </p>
+
+            <a href="index.html"
+               class="button button-primary">
+                Νέα αναζήτηση
+            </a>
+
+        </section>
+
+        <section id="booking-unavailable"
+                 class="panel"
+                 aria-labelledby="unavailable-title"
+                 hidden>
+
+            <h2 id="unavailable-title">
+                Δεν υπάρχει έγκυρη επιλογή αίθουσας
+            </h2>
+
+            <p id="unavailable-message">
+                Για να κάνετε κράτηση,
+                πρέπει πρώτα να επιλέξετε
+                διαθέσιμη αίθουσα από την αρχική σελίδα.
+            </p>
+
+            <a href="index.html"
+               class="button button-primary">
+                Αναζήτηση αίθουσας
+            </a>
+
+        </section>
+
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+
+            <p>
+                Πανεπιστημιακή Βιβλιοθήκη —
+                Σύστημα Κρατήσεων Αιθουσών Μελέτης
+            </p>
+
+            <p>
+                Εκπαιδευτική εφαρμογή με εικονικά δεδομένα.
+                Δεν πραγματοποιούνται πραγματικές κρατήσεις.
+            </p>
+
+        </div>
+    </footer>
+
+</body>
+</html>

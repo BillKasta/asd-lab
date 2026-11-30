@@ -1,0 +1,315 @@
+
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+          content="Αναζήτηση και κράτηση αιθουσών μελέτης της πανεπιστημιακής βιβλιοθήκης.">
+
+    <title>Αρχική | Κρατήσεις Αιθουσών Μελέτης</title>
+
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
+</head>
+
+<body data-page="home">
+
+    <a class="skip-link" href="#main-content">
+        Μετάβαση στο κύριο περιεχόμενο
+    </a>
+
+    <header class="site-header">
+        <div class="container header-content">
+
+            <div class="site-brand">
+                <span class="brand-name">
+                    Πανεπιστημιακή Βιβλιοθήκη
+                </span>
+                <span class="brand-description">
+                    Σύστημα Κρατήσεων Αιθουσών
+                </span>
+            </div>
+
+            <nav aria-label="Κύρια πλοήγηση">
+                <ul class="nav-list">
+                    <li>
+                        <a href="index.html" aria-current="page">
+                            Αρχική
+                        </a>
+                    </li>
+                    <li>
+                        <a href="kratisi.html">
+                            Κράτηση
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+        </div>
+    </header>
+
+    <main id="main-content" class="container">
+
+        <section class="intro-section"
+                 aria-labelledby="page-title">
+
+            <h1 id="page-title">
+                Κρατήσεις Αιθουσών Μελέτης
+            </h1>
+
+            <p>
+                Βρείτε εύκολα μια διαθέσιμη αίθουσα
+                για ατομική ή ομαδική μελέτη
+                στη βιβλιοθήκη του πανεπιστημίου.
+            </p>
+
+            <p>
+                Επιλέξτε ημερομηνία και ώρα,
+                δείτε τις διαθέσιμες αίθουσες
+                και προχωρήστε στην κράτησή σας.
+            </p>
+
+            <!-- Προσβάσιμη ενδεικτική εικόνα -->
+            <figure class="illustration">
+                <svg
+                    class="illustration-svg"
+                    viewBox="0 0 600 300"
+                    xmlns="http://www.w3.org/2000/svg"
+                    role="img"
+                    aria-labelledby="study-image-title study-image-desc"
+                    focusable="false">
+
+                    <title id="study-image-title">
+                        Αίθουσα μελέτης βιβλιοθήκης
+                    </title>
+
+                    <desc id="study-image-desc">
+                        Εικονογράφηση αίθουσας μελέτης
+                        με τραπέζι, τέσσερις καρέκλες,
+                        βιβλιοθήκη και φωτιστικό.
+                    </desc>
+
+                    <rect width="600" height="300"
+                          rx="16" fill="#edf2f8"/>
+
+                    <!-- Παράθυρο -->
+                    <rect x="385" y="35"
+                          width="150" height="105"
+                          rx="5" fill="#ffffff"
+                          stroke="#163d75" stroke-width="5"/>
+
+                    <path d="M460 35 V140 M385 87 H535"
+                          stroke="#163d75" stroke-width="4"/>
+
+                    <!-- Βιβλιοθήκη -->
+                    <rect x="45" y="45"
+                          width="130" height="190"
+                          rx="5" fill="#d5e1f1"
+                          stroke="#163d75" stroke-width="5"/>
+
+                    <path d="M45 105 H175 M45 170 H175"
+                          stroke="#163d75" stroke-width="4"/>
+
+                    <!-- Βιβλία -->
+                    <rect x="57" y="58" width="18" height="42"
+                          fill="#163d75"/>
+                    <rect x="81" y="64" width="16" height="36"
+                          fill="#26724c"/>
+                    <rect x="103" y="53" width="19" height="47"
+                          fill="#a11919"/>
+                    <rect x="129" y="62" width="16" height="38"
+                          fill="#163d75"/>
+
+                    <rect x="58" y="118" width="20" height="46"
+                          fill="#26724c"/>
+                    <rect x="84" y="125" width="18" height="39"
+                          fill="#163d75"/>
+                    <rect x="108" y="114" width="19" height="50"
+                          fill="#a11919"/>
+
+                    <!-- Τραπέζι -->
+                    <rect x="220" y="168"
+                          width="265" height="30"
+                          rx="6" fill="#163d75"/>
+
+                    <path d="M245 198 V270 M460 198 V270"
+                          stroke="#163d75"
+                          stroke-width="12"/>
+
+                    <!-- Καρέκλες -->
+                    <rect x="247" y="220"
+                          width="60" height="14"
+                          rx="5" fill="#26724c"/>
+
+                    <path d="M255 234 V275 M300 234 V275"
+                          stroke="#163d75"
+                          stroke-width="7"/>
+
+                    <rect x="390" y="220"
+                          width="60" height="14"
+                          rx="5" fill="#26724c"/>
+
+                    <path d="M398 234 V275 M443 234 V275"
+                          stroke="#163d75"
+                          stroke-width="7"/>
+
+                    <!-- Βιβλίο πάνω στο τραπέζι -->
+                    <path d="M315 155
+                             Q335 145 352 155
+                             Q369 145 389 155
+                             V172
+                             Q370 162 352 172
+                             Q333 162 315 172 Z"
+                          fill="#ffffff"
+                          stroke="#163d75"
+                          stroke-width="3"/>
+
+                    <path d="M352 155 V172"
+                          stroke="#163d75" stroke-width="2"/>
+
+                    <!-- Φωτιστικό -->
+                    <path d="M500 165 L520 110 L545 110"
+                          fill="none"
+                          stroke="#163d75"
+                          stroke-width="7"/>
+
+                    <path d="M528 105 H560 L570 130 H518 Z"
+                          fill="#26724c"/>
+
+                </svg>
+
+                <figcaption>
+                    Ενδεικτική απεικόνιση αίθουσας μελέτης.
+                </figcaption>
+            </figure>
+
+        </section>
+
+        <section class="panel"
+                 aria-labelledby="search-title">
+
+            <h2 id="search-title">
+                Αναζήτηση διαθέσιμης αίθουσας
+            </h2>
+
+            <p class="section-description" id="search-help">
+                Όλα τα πεδία είναι υποχρεωτικά.
+                Κάθε κράτηση διαρκεί μία ώρα.
+            </p>
+
+            <form id="search-form" novalidate>
+
+                <div id="search-error-summary"
+                     class="error-summary"
+                     role="alert"
+                     aria-atomic="true"
+                     hidden>
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+
+                        <label for="search-date">
+                            Ημερομηνία
+                        </label>
+
+                        <input
+                            type="date"
+                            id="search-date"
+                            name="date"
+                            required
+                            aria-describedby="date-error">
+
+                        <p class="field-error"
+                           id="date-error"></p>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="search-time">
+                            Ώρα έναρξης
+                        </label>
+
+                        <select
+                            id="search-time"
+                            name="time"
+                            required
+                            aria-describedby="time-error">
+
+                            <option value="">
+                                Επιλέξτε ώρα
+                            </option>
+
+                            <option value="09:00">09:00</option>
+                            <option value="10:00">10:00</option>
+                            <option value="11:00">11:00</option>
+                            <option value="12:00">12:00</option>
+                            <option value="13:00">13:00</option>
+                            <option value="14:00">14:00</option>
+                            <option value="15:00">15:00</option>
+                            <option value="16:00">16:00</option>
+                            <option value="17:00">17:00</option>
+                            <option value="18:00">18:00</option>
+                            <option value="19:00">19:00</option>
+
+                        </select>
+
+                        <p class="field-error"
+                           id="time-error"></p>
+
+                    </div>
+
+                </div>
+
+                <button type="submit"
+                        class="button button-primary">
+                    Αναζήτηση αιθουσών
+                </button>
+
+            </form>
+
+        </section>
+
+        <section class="results-section"
+                 aria-labelledby="results-title">
+
+            <h2 id="results-title" tabindex="-1">
+                Αποτελέσματα αναζήτησης
+            </h2>
+
+            <p id="results-message"
+               class="results-message"
+               role="status"
+               aria-live="polite"
+               aria-atomic="true">
+                Επιλέξτε ημερομηνία και ώρα
+                για να εμφανιστούν οι διαθέσιμες αίθουσες.
+            </p>
+
+            <div id="room-results" class="room-grid">
+                <!-- Οι αίθουσες δημιουργούνται από το app.js -->
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>
+                Πανεπιστημιακή Βιβλιοθήκη —
+                Σύστημα Κρατήσεων Αιθουσών Μελέτης
+            </p>
+
+            <p>
+                Εκπαιδευτική εφαρμογή με εικονικά δεδομένα.
+                Δεν πραγματοποιούνται πραγματικές κρατήσεις.
+            </p>
+        </div>
+    </footer>
+
+</body>
+</html>
